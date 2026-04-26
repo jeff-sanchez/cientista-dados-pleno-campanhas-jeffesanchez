@@ -1,0 +1,106 @@
+# Desafio Técnico — Cientista de Dados Pleno
+## Inteligência de Escolha para Disparos WhatsApp
+### Prefeitura do Rio de Janeiro — Squad WhatsApp (Campanhas)
+
+---
+
+## Objetivo
+Desenvolver um algoritmo de priorização de telefones para garantir
+que mensagens críticas via WhatsApp cheguem ao cidadão carioca com
+maior eficiência e menor custo operacional.
+
+---
+
+## Estrutura do Repositório
+desafio-whatsapp/
+├── README.md
+├── notebooks/
+│   └── 01_analise_exploratoria.ipynb
+├── data/
+└── results/
+    └── figures/
+
+---
+
+## Como Reproduzir
+
+### Pré-requisitos
+- Python 3.12+
+- Anaconda instalado
+
+### Instalação
+pip install pyarrow gcsfs google-cloud-storage scipy
+
+### Execução
+jupyter lab
+# Abrir notebooks/01_analise_exploratoria.ipynb
+# Executar todas as células em ordem (Kernel > Restart & Run All)
+
+---
+
+## Metodologia
+
+### Dados
+- base_disparo_mascarado: 392.921 disparos reais
+- dim_telefone_mascarado: 283.289 telefones com 1.529.772 aparições
+
+### Parte 1 — Análise Exploratória
+
+**Desestruturação do Array**
+Campo telefone_aparicoes desestruturado de numpy.ndarray
+para DataFrame tabular com 1.529.772 linhas.
+
+**Taxa de entrega por sistema**
+JOIN entre disparos e aparições revelou diferença crítica:
+melhor sistema tem 98.92% vs 47.89% do pior.
+
+**Viés de seleção identificado**
+Sistema com 60% do volume tem pior taxa de entrega.
+Análise por taxa (não volume) elimina esse viés.
+
+**Decaimento temporal**
+Registros de 181-365 dias têm melhor performance (86.34%).
+Sistema de origem é mais determinante que idade do dado.
+
+### Parte 2 — Algoritmo de Score
+
+Fórmula:
+SCORE = (score_sistema × 0.60) +
+        (score_recencia × 0.30) +
+        (score_ddd × 0.10)
+
+- score_sistema: baseado no ranking de confiabilidade (0-100)
+- score_recencia: decaimento exponencial pela data de atualização
+- score_ddd: validação de DDD brasileiro
+
+**Resultado:** 30.917 CPFs com múltiplos telefones priorizados.
+Score médio selecionado: 44.3 vs 26.0 da estratégia atual.
+
+### Parte 3 — Teste A/B
+
+- H₀: sem diferença entre estratégia atual e novo algoritmo
+- H₁: novo algoritmo gera taxa de entrega significativamente maior
+- Amostra: 1.535 CPFs por grupo (3.070 total)
+- Duração estimada: 7 dias
+- Critério: p-valor < 0.05 (teste z de proporções)
+
+---
+
+## Principais Resultados
+
+| Sistema | Taxa Sucesso | Score Final |
+|---------|-------------|-------------|
+| -4704...| 98.92%      | 87.4        |
+| -2757...| 78.95%      | 60.4        |
+| 4458... | 66.37%      | 53.5        |
+| 3094... | 86.07%      | 51.6        |
+| -1336...| 47.89%      | 35.1        |
+| 1257... | 50.95%      | 32.5        |
+
+---
+
+## Contato
+Desenvolvido para o processo seletivo da
+Prefeitura do Rio de Janeiro — CTP
+
+
